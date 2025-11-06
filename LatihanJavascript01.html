@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kalkulator Prompt & Alert</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; background:#f4f6f8; }
+    .card { background:white; padding:20px 24px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.08); text-align:center; max-width:420px; }
+    h1 { margin:0 0 8px; font-size:20px; }
+    p { margin:0 0 16px; color:#555; }
+    button { background:#0d6efd; color:white; border:0; padding:10px 14px; border-radius:8px; cursor:pointer; }
+    button:hover { filter:brightness(.95); }
+    small { display:block; margin-top:12px; color:#888; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Kalkulator Sederhana</h1>
+    <p>Menggunakan <code>prompt()</code> dan <code>alert()</code>.</p>
+    <button id="startBtn">Mulai Kalkulasi</button>
+    <small>Operasi: +  -  *  /</small>
+  </div>
+
+  <script>
+    // Fungsi bantu: minta angka lewat prompt, validasi sampai mendapat angka atau user batal (null)
+    function askNumber(message) {
+      while (true) {
+        const input = prompt(message);
+        if (input === null) return null; // user menekan Cancel
+        // trim dan coba parse
+        const trimmed = input.trim();
+        if (trimmed === "") {
+          alert("Masukan tidak boleh kosong. Silakan masukkan angka.");
+          continue;
+        }
+        // Pastikan angka valid (terima format desimal dan negatif)
+        const num = Number(trimmed);
+        if (!isFinite(num)) {
+          alert("Masukan bukan angka yang valid. Coba lagi.");
+          continue;
+        }
+        return num;
+      }
+    }
+
+    // Fungsi bantu: minta operator valid
+    function askOperator() {
+      while (true) {
+        const op = prompt("Pilih operator: +  -  *  /  (masukkan salah satu simbol)");
+        if (op === null) return null;
+        const trimmed = op.trim();
+        if (trimmed === "+" || trimmed === "-" || trimmed === "*" || trimmed === "/") {
+          return trimmed;
+        }
+        alert("Operator tidak valid. Masukkan +, -, * atau /.");
+      }
+    }
+
+    // Satu sesi kalkulasi
+    function runCalculationSession() {
+      const a = askNumber("Masukkan angka pertama (contoh: 12.5 atau -3):");
+      if (a === null) { alert("Sesi dibatalkan."); return; }
+
+      const b = askNumber("Masukkan angka kedua (contoh: 4 atau 0.25):");
+      if (b === null) { alert("Sesi dibatalkan."); return; }
+
+      const op = askOperator();
+      if (op === null) { alert("Sesi dibatalkan."); return; }
+
+      // Cek pembagian dengan nol
+      if (op === "/" && b === 0) {
+        alert("Kesalahan: pembagian dengan nol tidak diperbolehkan.");
+        return;
+      }
+
+      let result;
+      switch (op) {
+        case "+": result = a + b; break;
+        case "-": result = a - b; break;
+        case "*": result = a * b; break;
+        case "/": result = a / b; break;
+      }
+
+      // Format hasil: jika bilangan bulat tampilkan tanpa koma, jika desimal batasi sampai 10 digit setelah koma lalu trim trailing zero
+      let resultStr;
+      if (Number.isInteger(result)) {
+        resultStr = result.toString();
+      } else {
+        resultStr = result.toFixed(10).replace(/(?:\.0+|(\.\d+?)0+)$/, "$1");
+      }
+
+      alert(`${a} ${op} ${b} = ${resultStr}`);
+    }
+
+    // Tombol mulai
+    document.getElementById("startBtn").addEventListener("click", function () {
+      // Loop sehingga user memilih berhenti lewat prompt
+      while (true) {
+        runCalculationSession();
+        const again = prompt("Ingin menghitung lagi? ketik Y untuk ya, atau tekan Cancel / isi selain Y untuk selesai.");
+        if (again === null) break;
+        if (again.trim().toLowerCase() !== "y") break;
+      }
+      alert("Terima kasih! Kalkulator selesai.");
+    });
+  </script>
+</body>
+</html>
